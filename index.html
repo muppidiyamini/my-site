@@ -1,0 +1,516 @@
+<!doctype html>
+<html lang="en" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LearnFlow Academy</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <script src="/_sdk/data_sdk.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&amp;family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&amp;display=swap" rel="stylesheet">
+  <style>
+    html, body { height: 100%; margin: 0; }
+    body { font-family: 'DM Sans', sans-serif; }
+    .font-display { font-family: 'Fraunces', serif; }
+    * { scrollbar-width: thin; scrollbar-color: #334155 transparent; }
+    .course-card { transition: transform 0.3s ease, box-shadow 0.3s ease; }
+    .course-card:hover { transform: translateY(-6px); box-shadow: 0 20px 40px rgba(0,0,0,0.3); }
+    .progress-fill { transition: width 0.6s cubic-bezier(0.4,0,0.2,1); }
+    .btn-glow { position: relative; overflow: hidden; }
+    .btn-glow::after { content:''; position:absolute; top:-50%; left:-50%; width:200%; height:200%; background:radial-gradient(circle, rgba(255,255,255,0.15) 0%, transparent 60%); opacity:0; transition:opacity 0.3s; }
+    .btn-glow:hover::after { opacity:1; }
+    @keyframes fadeUp { from { opacity:0; transform:translateY(24px); } to { opacity:1; transform:translateY(0); } }
+    .anim-fade-up { animation: fadeUp 0.6s ease forwards; opacity:0; }
+    .anim-d1 { animation-delay: 0.1s; }
+    .anim-d2 { animation-delay: 0.2s; }
+    .anim-d3 { animation-delay: 0.3s; }
+    .anim-d4 { animation-delay: 0.4s; }
+    .anim-d5 { animation-delay: 0.5s; }
+    .stat-card { backdrop-filter: blur(12px); background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.08); }
+    .nav-blur { backdrop-filter: blur(16px); background: rgba(15,23,42,0.85); }
+    .tag { font-size: 0.65rem; letter-spacing: 0.05em; text-transform: uppercase; font-weight: 600; }
+    .toast-container { position: fixed; bottom: 24px; right: 24px; z-index: 9999; display: flex; flex-direction: column; gap: 8px; }
+    .toast { padding: 12px 20px; border-radius: 10px; color: #fff; font-size: 0.875rem; animation: fadeUp 0.3s ease forwards; box-shadow: 0 8px 24px rgba(0,0,0,0.3); }
+    .toast-success { background: #059669; }
+    .toast-error { background: #dc2626; }
+    .modal-overlay { position: fixed; inset:0; background: rgba(0,0,0,0.6); z-index: 1000; display:flex; align-items:center; justify-content:center; backdrop-filter: blur(4px); }
+    .lesson-item { transition: background 0.2s; }
+    .lesson-item:hover { background: rgba(255,255,255,0.05); }
+  </style>
+  <style>body { box-sizing: border-box; }</style>
+ </head>
+ <body class="h-full">
+  <div id="app" class="h-full w-full overflow-auto" style="background:#0f172a; color:#e2e8f0;"><!-- Nav -->
+   <nav class="nav-blur sticky top-0 z-50 border-b border-white/5">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between h-16">
+     <div class="flex items-center gap-3">
+      <div class="w-9 h-9 rounded-lg flex items-center justify-center" style="background:#6366f1;"><i data-lucide="graduation-cap" style="width:20px;height:20px;color:#fff;"></i>
+      </div><span id="nav-brand" class="font-display font-bold text-lg text-white">LearnFlow Academy</span>
+     </div>
+     <div class="hidden md:flex items-center gap-6 text-sm"><a href="#courses" class="hover:text-white transition-colors" style="color:#94a3b8;">Courses</a> <a href="#progress" class="hover:text-white transition-colors" style="color:#94a3b8;">My Progress</a> <button id="nav-cta" class="btn-glow px-4 py-2 rounded-lg text-white text-sm font-medium" style="background:#6366f1;">Start Learning Free</button>
+     </div><button id="mobile-menu-btn" class="md:hidden text-white"><i data-lucide="menu" style="width:24px;height:24px;"></i></button>
+    </div>
+   </nav><!-- Mobile Menu -->
+   <div id="mobile-menu" class="hidden md:hidden nav-blur border-b border-white/5 px-4 py-4 space-y-3"><a href="#courses" class="block text-sm py-2" style="color:#94a3b8;">Courses</a> <a href="#progress" class="block text-sm py-2" style="color:#94a3b8;">My Progress</a>
+   </div><!-- Hero -->
+   <header class="relative overflow-hidden">
+    <div class="absolute inset-0" style="background: radial-gradient(ellipse 80% 60% at 50% -10%, rgba(99,102,241,0.25), transparent), radial-gradient(ellipse 50% 40% at 80% 60%, rgba(236,72,153,0.12), transparent);"></div>
+    <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 md:py-32 text-center">
+     <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-medium mb-6 anim-fade-up" style="background:rgba(99,102,241,0.15); color:#a5b4fc; border:1px solid rgba(99,102,241,0.2);"><i data-lucide="sparkles" style="width:14px;height:14px;"></i> New courses added weekly
+     </div>
+     <h1 id="hero-title" class="font-display text-4xl sm:text-5xl md:text-6xl font-bold text-white leading-tight mb-6 anim-fade-up anim-d1">Master New Skills,<br><span style="color:#818cf8;">Shape Your Future</span></h1>
+     <p id="hero-subtitle" class="text-base sm:text-lg max-w-2xl mx-auto mb-10 anim-fade-up anim-d2" style="color:#94a3b8;">Learn from world-class instructors with bite-sized lessons, hands-on projects, and a community that keeps you motivated.</p>
+     <div class="flex flex-col sm:flex-row items-center justify-center gap-4 anim-fade-up anim-d3"><button id="hero-cta" class="btn-glow px-8 py-3.5 rounded-xl text-white font-semibold text-base" style="background:linear-gradient(135deg,#6366f1,#8b5cf6);">Start Learning Free</button> <button class="flex items-center gap-2 px-6 py-3.5 rounded-xl font-medium text-sm border" style="border-color:rgba(255,255,255,0.1); color:#cbd5e1;" onclick="document.getElementById('courses').scrollIntoView({behavior:'smooth'})"> <i data-lucide="play-circle" style="width:18px;height:18px;"></i> Browse Courses </button>
+     </div><!-- Stats -->
+     <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mt-16 max-w-3xl mx-auto anim-fade-up anim-d4">
+      <div class="stat-card rounded-xl p-4">
+       <div class="font-display text-2xl font-bold text-white">
+        12k+
+       </div>
+       <div class="text-xs mt-1" style="color:#64748b;">
+        Students
+       </div>
+      </div>
+      <div class="stat-card rounded-xl p-4">
+       <div class="font-display text-2xl font-bold text-white">
+        85+
+       </div>
+       <div class="text-xs mt-1" style="color:#64748b;">
+        Courses
+       </div>
+      </div>
+      <div class="stat-card rounded-xl p-4">
+       <div class="font-display text-2xl font-bold text-white">
+        4.9
+       </div>
+       <div class="text-xs mt-1" style="color:#64748b;">
+        Avg Rating
+       </div>
+      </div>
+      <div class="stat-card rounded-xl p-4">
+       <div class="font-display text-2xl font-bold text-white">
+        98%
+       </div>
+       <div class="text-xs mt-1" style="color:#64748b;">
+        Satisfaction
+       </div>
+      </div>
+     </div>
+    </div>
+   </header><!-- Courses Section -->
+   <section id="courses" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
+    <div class="text-center mb-12">
+     <h2 id="courses-heading" class="font-display text-3xl md:text-4xl font-bold text-white mb-3">Featured Courses</h2>
+     <p style="color:#64748b;" class="text-sm max-w-lg mx-auto">Curated paths to help you go from beginner to professional</p>
+    </div><!-- Filters -->
+    <div class="flex flex-wrap justify-center gap-2 mb-10" id="filter-bar"><button class="filter-btn active px-4 py-2 rounded-lg text-sm font-medium transition-all" data-filter="all">All</button> <button class="filter-btn px-4 py-2 rounded-lg text-sm font-medium transition-all" data-filter="development">Development</button> <button class="filter-btn px-4 py-2 rounded-lg text-sm font-medium transition-all" data-filter="design">Design</button> <button class="filter-btn px-4 py-2 rounded-lg text-sm font-medium transition-all" data-filter="data">Data Science</button> <button class="filter-btn px-4 py-2 rounded-lg text-sm font-medium transition-all" data-filter="business">Business</button>
+    </div><!-- Course Grid -->
+    <div id="course-grid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+   </section><!-- Progress Section -->
+   <section id="progress" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
+    <div class="text-center mb-12">
+     <h2 class="font-display text-3xl md:text-4xl font-bold text-white mb-3">My Learning Journey</h2>
+     <p style="color:#64748b;" class="text-sm">Track your enrolled courses and progress</p>
+    </div>
+    <div id="enrolled-list" class="space-y-4 max-w-3xl mx-auto"></div>
+    <p id="no-enrolled" class="text-center py-12 hidden" style="color:#475569;"><i data-lucide="book-open" style="width:48px;height:48px;display:inline-block;margin-bottom:12px;opacity:0.3;"></i><br>
+      You haven't enrolled in any courses yet.<br><span class="text-sm" style="color:#64748b;">Browse courses above to get started!</span></p>
+   </section><!-- Footer -->
+   <footer class="border-t border-white/5 py-10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center justify-between gap-4">
+     <div class="flex items-center gap-2">
+      <div class="w-7 h-7 rounded-md flex items-center justify-center" style="background:#6366f1;"><i data-lucide="graduation-cap" style="width:14px;height:14px;color:#fff;"></i>
+      </div><span id="footer-brand" class="font-display font-semibold text-sm text-white">LearnFlow Academy</span>
+     </div>
+     <p class="text-xs" style="color:#475569;">© 2025 LearnFlow Academy. Crafted with care.</p>
+    </div>
+   </footer>
+  </div><!-- Course Detail Modal -->
+  <div id="course-modal" class="modal-overlay hidden" role="dialog" aria-modal="true">
+   <div class="w-full max-w-lg mx-4 rounded-2xl p-0 overflow-hidden" style="background:#1e293b; border:1px solid rgba(255,255,255,0.08);">
+    <div id="modal-header" class="p-6 pb-4" style="background:linear-gradient(135deg,#6366f1,#8b5cf6);">
+     <div class="flex items-start justify-between">
+      <div><span id="modal-tag" class="tag px-2 py-0.5 rounded-full" style="background:rgba(255,255,255,0.2);color:#fff;"></span>
+       <h3 id="modal-title" class="font-display text-xl font-bold text-white mt-3"></h3>
+       <p id="modal-instructor" class="text-sm mt-1" style="color:rgba(255,255,255,0.7);"></p>
+      </div><button id="modal-close" class="p-1 rounded-lg hover:bg-white/10 transition"><i data-lucide="x" style="width:20px;height:20px;color:#fff;"></i></button>
+     </div>
+    </div>
+    <div class="p-6 space-y-5">
+     <p id="modal-desc" class="text-sm leading-relaxed" style="color:#94a3b8;"></p>
+     <div class="flex items-center gap-6 text-sm" style="color:#64748b;"><span class="flex items-center gap-1.5"><i data-lucide="clock" style="width:15px;height:15px;"></i> <span id="modal-duration"></span></span> <span class="flex items-center gap-1.5"><i data-lucide="bar-chart-2" style="width:15px;height:15px;"></i> <span id="modal-level"></span></span> <span class="flex items-center gap-1.5"><i data-lucide="star" style="width:15px;height:15px;color:#f59e0b;"></i> <span id="modal-rating"></span></span>
+     </div><!-- Lessons -->
+     <div>
+      <h4 class="text-sm font-semibold text-white mb-3">Curriculum</h4>
+      <div id="modal-lessons" class="space-y-1 max-h-48 overflow-auto rounded-lg" style="background:rgba(0,0,0,0.2);"></div>
+     </div>
+     <div class="flex gap-3"><button id="modal-enroll-btn" class="btn-glow flex-1 py-3 rounded-xl text-white font-semibold text-sm" style="background:#6366f1;"></button>
+     </div>
+    </div>
+   </div>
+  </div>
+  <div class="toast-container" id="toast-container"></div>
+  <script>
+// ── Course Data ──
+const COURSES = [
+  { id:'c1', title:'React & Next.js Masterclass', category:'development', instructor:'Sarah Chen', duration:'24h', level:'Intermediate', rating:4.9, color:'#6366f1',
+    desc:'Build production-ready apps with React 19 and Next.js 14. Covers server components, streaming, and deployment.',
+    lessons:['React Fundamentals','Component Patterns','State Management','Server Components','API Routes','Authentication','Deployment','Performance'] },
+  { id:'c2', title:'UI/UX Design Foundations', category:'design', instructor:'Marcus Rivera', duration:'18h', level:'Beginner', rating:4.8, color:'#ec4899',
+    desc:'Learn design thinking, wireframing, prototyping, and user research to create delightful digital experiences.',
+    lessons:['Design Thinking','Typography','Color Theory','Wireframing','Prototyping','User Research','Accessibility','Portfolio'] },
+  { id:'c3', title:'Python for Data Science', category:'data', instructor:'Dr. Aisha Patel', duration:'30h', level:'Beginner', rating:4.9, color:'#10b981',
+    desc:'From Python basics to advanced data analysis with pandas, NumPy, and visualization libraries.',
+    lessons:['Python Basics','NumPy','Pandas','Data Cleaning','Visualization','Statistics','Machine Learning Intro','Capstone Project'] },
+  { id:'c4', title:'Product Strategy & Growth', category:'business', instructor:'James Okonkwo', duration:'12h', level:'Advanced', rating:4.7, color:'#f59e0b',
+    desc:'Learn frameworks used by top PMs at leading tech companies to drive product-led growth.',
+    lessons:['Market Analysis','User Personas','Roadmapping','Metrics & KPIs','Growth Loops','Pricing Strategy'] },
+  { id:'c5', title:'Advanced TypeScript', category:'development', instructor:'Elena Volkov', duration:'20h', level:'Advanced', rating:4.8, color:'#3b82f6',
+    desc:'Deep dive into generics, decorators, type gymnastics, and building robust type-safe architectures.',
+    lessons:['Advanced Types','Generics','Decorators','Type Guards','Mapped Types','Conditional Types','Module Patterns'] },
+  { id:'c6', title:'Motion Design with CSS', category:'design', instructor:'Tomás Herrera', duration:'14h', level:'Intermediate', rating:4.6, color:'#a855f7',
+    desc:'Create stunning animations and micro-interactions using pure CSS and modern techniques.',
+    lessons:['Transitions','Keyframes','Timing Functions','Scroll Animations','Layout Animations','Performance','Interaction Patterns'] },
+];
+
+let enrolledData = [];
+let currentFilter = 'all';
+let currentModal = null;
+
+// ── Toast ──
+function showToast(msg, type='success') {
+  const t = document.createElement('div');
+  t.className = `toast toast-${type}`;
+  t.textContent = msg;
+  document.getElementById('toast-container').appendChild(t);
+  setTimeout(() => t.remove(), 3000);
+}
+
+// ── Render Courses ──
+function renderCourses() {
+  const grid = document.getElementById('course-grid');
+  const filtered = currentFilter === 'all' ? COURSES : COURSES.filter(c => c.category === currentFilter);
+  grid.innerHTML = '';
+  filtered.forEach((c, i) => {
+    const enrolled = enrolledData.find(e => e.course_id === c.id);
+    const progress = enrolled ? enrolled.progress : 0;
+    const card = document.createElement('div');
+    card.className = `course-card rounded-2xl overflow-hidden anim-fade-up`;
+    card.style.cssText = `background:#1e293b; border:1px solid rgba(255,255,255,0.06); animation-delay:${i*0.08}s;`;
+    card.innerHTML = `
+      <div class="h-36 relative flex items-end p-5" style="background:linear-gradient(135deg,${c.color},${c.color}99);">
+        <div class="absolute top-4 right-4"><span class="tag px-2 py-0.5 rounded-full" style="background:rgba(255,255,255,0.2);color:#fff;">${c.category}</span></div>
+        <h3 class="font-display text-lg font-bold text-white leading-snug">${c.title}</h3>
+      </div>
+      <div class="p-5 space-y-3">
+        <div class="flex items-center gap-2 text-xs" style="color:#64748b;">
+          <i data-lucide="user" style="width:13px;height:13px;"></i> ${c.instructor}
+        </div>
+        <div class="flex items-center gap-4 text-xs" style="color:#64748b;">
+          <span class="flex items-center gap-1"><i data-lucide="clock" style="width:13px;height:13px;"></i> ${c.duration}</span>
+          <span class="flex items-center gap-1"><i data-lucide="bar-chart-2" style="width:13px;height:13px;"></i> ${c.level}</span>
+          <span class="flex items-center gap-1"><i data-lucide="star" style="width:13px;height:13px;color:#f59e0b;"></i> ${c.rating}</span>
+        </div>
+        ${enrolled ? `<div>
+          <div class="flex justify-between text-xs mb-1"><span style="color:#94a3b8;">Progress</span><span style="color:#818cf8;">${progress}%</span></div>
+          <div class="h-1.5 rounded-full" style="background:rgba(255,255,255,0.06);"><div class="progress-fill h-full rounded-full" style="width:${progress}%;background:${c.color};"></div></div>
+        </div>` : ''}
+        <button class="w-full py-2.5 rounded-xl text-sm font-medium transition-all ${enrolled ? '' : 'btn-glow'}" style="background:${enrolled ? 'rgba(255,255,255,0.05)' : c.color};color:#fff;" data-course="${c.id}">
+          ${enrolled ? 'Continue Learning' : 'View Course'}
+        </button>
+      </div>`;
+    card.querySelector('button[data-course]').addEventListener('click', () => openModal(c.id));
+    grid.appendChild(card);
+  });
+  lucide.createIcons();
+}
+
+// ── Enrolled List ──
+function renderEnrolled() {
+  const list = document.getElementById('enrolled-list');
+  const noMsg = document.getElementById('no-enrolled');
+  if (enrolledData.length === 0) {
+    list.innerHTML = '';
+    noMsg.classList.remove('hidden');
+    lucide.createIcons();
+    return;
+  }
+  noMsg.classList.add('hidden');
+  const existingMap = new Map([...list.children].map(el => [el.dataset.courseId, el]));
+  enrolledData.forEach(e => {
+    const c = COURSES.find(x => x.id === e.course_id);
+    if (!c) return;
+    if (existingMap.has(c.id)) {
+      const el = existingMap.get(c.id);
+      el.querySelector('.progress-text').textContent = `${e.progress}%`;
+      el.querySelector('.progress-fill').style.width = `${e.progress}%`;
+      el.querySelector('.status-text').textContent = e.completed ? 'Completed ✓' : `${e.progress}% complete`;
+      existingMap.delete(c.id);
+    } else {
+      const el = document.createElement('div');
+      el.dataset.courseId = c.id;
+      el.className = 'flex items-center gap-4 p-4 rounded-xl transition-all cursor-pointer';
+      el.style.cssText = 'background:#1e293b; border:1px solid rgba(255,255,255,0.06);';
+      el.innerHTML = `
+        <div class="w-12 h-12 rounded-xl flex-shrink-0 flex items-center justify-center" style="background:${c.color}20;">
+          <i data-lucide="${c.category==='development'?'code':c.category==='design'?'palette':c.category==='data'?'database':'briefcase'}" style="width:20px;height:20px;color:${c.color};"></i>
+        </div>
+        <div class="flex-1 min-w-0">
+          <h4 class="font-semibold text-sm text-white truncate">${c.title}</h4>
+          <p class="status-text text-xs mt-0.5" style="color:#64748b;">${e.completed ? 'Completed ✓' : `${e.progress}% complete`}</p>
+        </div>
+        <div class="w-24 text-right">
+          <span class="progress-text text-sm font-semibold" style="color:${c.color};">${e.progress}%</span>
+          <div class="h-1.5 rounded-full mt-1" style="background:rgba(255,255,255,0.06);"><div class="progress-fill h-full rounded-full" style="width:${e.progress}%;background:${c.color};"></div></div>
+        </div>`;
+      el.addEventListener('click', () => openModal(c.id));
+      list.appendChild(el);
+    }
+  });
+  existingMap.forEach(el => el.remove());
+  lucide.createIcons();
+}
+
+// ── Modal ──
+function openModal(courseId) {
+  currentModal = courseId;
+  const c = COURSES.find(x => x.id === courseId);
+  const enrolled = enrolledData.find(e => e.course_id === courseId);
+  document.getElementById('modal-tag').textContent = c.category;
+  document.getElementById('modal-title').textContent = c.title;
+  document.getElementById('modal-instructor').textContent = `by ${c.instructor}`;
+  document.getElementById('modal-desc').textContent = c.desc;
+  document.getElementById('modal-duration').textContent = c.duration;
+  document.getElementById('modal-level').textContent = c.level;
+  document.getElementById('modal-rating').textContent = c.rating;
+  document.getElementById('modal-header').style.background = `linear-gradient(135deg,${c.color},${c.color}99)`;
+
+  const lessonsEl = document.getElementById('modal-lessons');
+  const completedCount = enrolled ? Math.floor(enrolled.progress / 100 * c.lessons.length) : 0;
+  lessonsEl.innerHTML = c.lessons.map((l, i) => `
+    <div class="lesson-item flex items-center gap-3 px-4 py-2.5 ${i < completedCount ? '' : ''}" ${enrolled ? `data-lesson="${i}"` : ''}>
+      <div class="w-6 h-6 rounded-full flex items-center justify-center flex-shrink-0" style="background:${i < completedCount ? c.color : 'rgba(255,255,255,0.06)'};">
+        ${i < completedCount ? '<i data-lucide="check" style="width:13px;height:13px;color:#fff;"></i>' : `<span class="text-xs" style="color:#64748b;">${i+1}</span>`}
+      </div>
+      <span class="text-sm ${i < completedCount ? 'line-through' : ''}" style="color:${i < completedCount ? '#64748b' : '#cbd5e1'};">${l}</span>
+      ${enrolled && i === completedCount ? `<button class="ml-auto text-xs px-3 py-1 rounded-lg font-medium complete-lesson-btn" style="background:${c.color};color:#fff;">Mark Done</button>` : ''}
+    </div>
+  `).join('');
+
+  const enrollBtn = document.getElementById('modal-enroll-btn');
+  if (enrolled) {
+    if (enrolled.completed) {
+      enrollBtn.textContent = 'Completed ✓';
+      enrollBtn.style.background = '#059669';
+      enrollBtn.disabled = true;
+    } else {
+      enrollBtn.textContent = `Continue — ${enrolled.progress}% done`;
+      enrollBtn.style.background = c.color;
+      enrollBtn.disabled = true;
+    }
+  } else {
+    enrollBtn.textContent = 'Enroll Now — Free';
+    enrollBtn.style.background = c.color;
+    enrollBtn.disabled = false;
+  }
+
+  document.getElementById('course-modal').classList.remove('hidden');
+  lucide.createIcons();
+
+  // Lesson complete buttons
+  lessonsEl.querySelectorAll('.complete-lesson-btn').forEach(btn => {
+    btn.addEventListener('click', async (ev) => {
+      ev.stopPropagation();
+      if (!enrolled) return;
+      btn.disabled = true;
+      btn.textContent = '...';
+      const newProgress = Math.min(100, Math.round((completedCount + 1) / c.lessons.length * 100));
+      const updatedRecord = { ...enrolled, progress: newProgress, completed: newProgress >= 100 };
+      const result = await window.dataSdk.update(updatedRecord);
+      if (result.isOk) {
+        showToast(newProgress >= 100 ? '🎉 Course completed!' : 'Lesson completed!');
+        openModal(courseId);
+      } else {
+        showToast('Failed to update progress', 'error');
+        btn.disabled = false;
+        btn.textContent = 'Mark Done';
+      }
+    });
+  });
+}
+
+function closeModal() {
+  document.getElementById('course-modal').classList.add('hidden');
+  currentModal = null;
+}
+
+// ── Enroll ──
+async function enrollInCourse(courseId) {
+  if (enrolledData.length >= 999) {
+    showToast('Maximum enrollments reached', 'error');
+    return;
+  }
+  const btn = document.getElementById('modal-enroll-btn');
+  btn.disabled = true;
+  btn.textContent = 'Enrolling...';
+  const result = await window.dataSdk.create({
+    course_id: courseId,
+    completed: false,
+    progress: 0,
+    enrolled_at: new Date().toISOString()
+  });
+  if (result.isOk) {
+    showToast('🎓 Successfully enrolled!');
+    closeModal();
+  } else {
+    showToast('Failed to enroll', 'error');
+    btn.disabled = false;
+    btn.textContent = 'Enroll Now — Free';
+  }
+}
+
+// ── Events ──
+document.getElementById('modal-close').addEventListener('click', closeModal);
+document.getElementById('course-modal').addEventListener('click', e => { if (e.target === e.currentTarget) closeModal(); });
+document.getElementById('modal-enroll-btn').addEventListener('click', () => { if (currentModal) enrollInCourse(currentModal); });
+document.getElementById('mobile-menu-btn').addEventListener('click', () => {
+  document.getElementById('mobile-menu').classList.toggle('hidden');
+});
+
+// Filters
+document.getElementById('filter-bar').addEventListener('click', e => {
+  const btn = e.target.closest('.filter-btn');
+  if (!btn) return;
+  currentFilter = btn.dataset.filter;
+  document.querySelectorAll('.filter-btn').forEach(b => {
+    b.style.background = b === btn ? '#6366f1' : 'rgba(255,255,255,0.05)';
+    b.style.color = b === btn ? '#fff' : '#94a3b8';
+  });
+  renderCourses();
+});
+// Init filter styles
+document.querySelectorAll('.filter-btn').forEach(b => {
+  b.style.background = b.dataset.filter === 'all' ? '#6366f1' : 'rgba(255,255,255,0.05)';
+  b.style.color = b.dataset.filter === 'all' ? '#fff' : '#94a3b8';
+});
+
+// Scroll to courses from CTAs
+document.getElementById('hero-cta').addEventListener('click', () => document.getElementById('courses').scrollIntoView({behavior:'smooth'}));
+document.getElementById('nav-cta').addEventListener('click', () => document.getElementById('courses').scrollIntoView({behavior:'smooth'}));
+
+// ── Data SDK ──
+const dataHandler = {
+  onDataChanged(data) {
+    enrolledData = data;
+    renderCourses();
+    renderEnrolled();
+  }
+};
+
+(async () => {
+  const r = await window.dataSdk.init(dataHandler);
+  if (!r.isOk) console.error('Data SDK init failed');
+})();
+
+// ── Element SDK ──
+const defaultConfig = {
+  background_color: '#0f172a',
+  surface_color: '#1e293b',
+  text_color: '#e2e8f0',
+  primary_action_color: '#6366f1',
+  secondary_action_color: '#94a3b8',
+  font_family: 'DM Sans',
+  font_size: 16,
+  platform_name: 'LearnFlow Academy',
+  hero_title: 'Master New Skills,\nShape Your Future',
+  hero_subtitle: 'Learn from world-class instructors with bite-sized lessons, hands-on projects, and a community that keeps you motivated.',
+  courses_heading: 'Featured Courses',
+  cta_button_text: 'Start Learning Free'
+};
+
+function applyConfig(config) {
+  const bg = config.background_color || defaultConfig.background_color;
+  const surface = config.surface_color || defaultConfig.surface_color;
+  const text = config.text_color || defaultConfig.text_color;
+  const primary = config.primary_action_color || defaultConfig.primary_action_color;
+  const secondary = config.secondary_action_color || defaultConfig.secondary_action_color;
+  const font = config.font_family || defaultConfig.font_family;
+  const size = config.font_size || defaultConfig.font_size;
+
+  const app = document.getElementById('app');
+  app.style.background = bg;
+  app.style.color = text;
+  app.style.fontFamily = `${font}, DM Sans, sans-serif`;
+  app.style.fontSize = `${size}px`;
+
+  // Brand
+  const name = config.platform_name || defaultConfig.platform_name;
+  document.getElementById('nav-brand').textContent = name;
+  document.getElementById('footer-brand').textContent = name;
+
+  // Hero
+  const heroTitle = config.hero_title || defaultConfig.hero_title;
+  const parts = heroTitle.split('\n');
+  document.getElementById('hero-title').innerHTML = parts.length > 1
+    ? `${parts[0]}<br><span style="color:${primary}99;">${parts[1]}</span>`
+    : `${heroTitle}`;
+  document.getElementById('hero-title').style.fontSize = `${size * 3}px`;
+
+  document.getElementById('hero-subtitle').textContent = config.hero_subtitle || defaultConfig.hero_subtitle;
+  document.getElementById('hero-subtitle').style.color = secondary;
+
+  document.getElementById('courses-heading').textContent = config.courses_heading || defaultConfig.courses_heading;
+  document.getElementById('courses-heading').style.fontSize = `${size * 2}px`;
+
+  const ctaText = config.cta_button_text || defaultConfig.cta_button_text;
+  document.getElementById('hero-cta').textContent = ctaText;
+  document.getElementById('hero-cta').style.background = `linear-gradient(135deg,${primary},${primary}cc)`;
+  document.getElementById('nav-cta').textContent = ctaText;
+  document.getElementById('nav-cta').style.background = primary;
+
+  // Surface colors on cards
+  document.querySelectorAll('.course-card').forEach(c => {
+    c.style.background = surface;
+  });
+  document.querySelectorAll('.stat-card').forEach(c => {
+    c.style.background = `${surface}88`;
+  });
+  document.querySelectorAll('.filter-btn').forEach(b => {
+    if (b.dataset.filter === currentFilter) b.style.background = primary;
+    else b.style.background = `${surface}88`;
+  });
+}
+
+window.elementSdk.init({
+  defaultConfig,
+  onConfigChange: async (config) => applyConfig(config),
+  mapToCapabilities: (config) => ({
+    recolorables: [
+      { get: () => config.background_color || defaultConfig.background_color, set: v => { config.background_color = v; window.elementSdk.setConfig({ background_color: v }); } },
+      { get: () => config.surface_color || defaultConfig.surface_color, set: v => { config.surface_color = v; window.elementSdk.setConfig({ surface_color: v }); } },
+      { get: () => config.text_color || defaultConfig.text_color, set: v => { config.text_color = v; window.elementSdk.setConfig({ text_color: v }); } },
+      { get: () => config.primary_action_color || defaultConfig.primary_action_color, set: v => { config.primary_action_color = v; window.elementSdk.setConfig({ primary_action_color: v }); } },
+      { get: () => config.secondary_action_color || defaultConfig.secondary_action_color, set: v => { config.secondary_action_color = v; window.elementSdk.setConfig({ secondary_action_color: v }); } },
+    ],
+    borderables: [],
+    fontEditable: { get: () => config.font_family || defaultConfig.font_family, set: v => { config.font_family = v; window.elementSdk.setConfig({ font_family: v }); } },
+    fontSizeable: { get: () => config.font_size || defaultConfig.font_size, set: v => { config.font_size = v; window.elementSdk.setConfig({ font_size: v }); } },
+  }),
+  mapToEditPanelValues: (config) => new Map([
+    ['platform_name', config.platform_name || defaultConfig.platform_name],
+    ['hero_title', config.hero_title || defaultConfig.hero_title],
+    ['hero_subtitle', config.hero_subtitle || defaultConfig.hero_subtitle],
+    ['courses_heading', config.courses_heading || defaultConfig.courses_heading],
+    ['cta_button_text', config.cta_button_text || defaultConfig.cta_button_text],
+  ])
+});
+
+// Initial render
+renderCourses();
+renderEnrolled();
+lucide.createIcons();
+</script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9e4ec35642367e67',t:'MTc3NDk1MzkxMS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
